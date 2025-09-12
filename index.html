@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora de CRG</title>
+    <link rel="stylesheet" href="src/css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Calculadora de CRG</h1>
+      <form id="form" class="form">
+        <div class="step" id="step1">
+          <h2>
+            Informações do Curso <br />
+            (Ciência da Computação)
+          </h2>
+          <div class="form-group">
+            <label for="curriculum">Grade Curricular</label>
+            <select id="curriculum" name="curriculum" required>
+              <option value="2022">2022</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="semesterTotal">Semestre Atual</label>
+            <select id="semesterTotal" name="semesterTotal" required>
+              <option value="1">1º Semestre</option>
+              <option value="2">2º Semestre</option>
+              <option value="3">3º Semestre</option>
+              <option value="4">4º Semestre</option>
+              <option value="5">5º Semestre</option>
+              <option value="6">6º Semestre</option>
+              <option value="7">7º Semestre</option>
+              <option value="8">8º Semestre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Deseja incluir matérias opcionais?</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" id="yes" name="optionals" value="yes" required />
+                Sim
+              </label>
+              <label class="radio-label">
+                <input type="radio" id="no" name="optionals" value="no" />
+                Não
+              </label>
+            </div>
+          </div>
+          <button type="button" id="continue-button" class="button">Continuar</button>
+        </div>
+
+        <div class="step result-step" id="result-step">
+          <h2>Resultado</h2>
+          <div id="result" class="result"></div>
+          <button type="button" onclick="location.reload()" class="button">Recalcular</button>
+        </div>
+      </form>
+    </div>
+    <script type="module" src="src/js/main.js"></script>
+  </body>
+</html>
