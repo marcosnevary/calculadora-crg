@@ -282,8 +282,16 @@ h1 {
   transition: transform 0.15s;
 }
 
-.semester[open] summary::before {
+.semester[open]:not(.is-collapsing) summary::before {
   transform: rotate(45deg);
+}
+
+.semester.is-animating {
+  overflow: clip;
+}
+
+.semester .subject:first-child {
+  border-top: none;
 }
 
 .semester summary:focus-visible {

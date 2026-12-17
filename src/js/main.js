@@ -4,6 +4,7 @@ import {
   renderCurriculumPicker,
   moveCurriculumIndicator,
   renderSemesters,
+  toggleSemester,
   updateSemesterProgress,
   renderElectives,
   renderSummary,
@@ -87,6 +88,14 @@ elements.semesters.addEventListener("change", (event) => {
   saveState();
   updateSemesterProgress(elements.semesters, state.curriculum, grades);
   refreshSummary();
+});
+
+elements.semesters.addEventListener("click", (event) => {
+  const summary = event.target.closest(".semester > summary");
+  if (!summary) return;
+
+  event.preventDefault();
+  toggleSemester(summary.parentElement);
 });
 
 function findElective(target) {

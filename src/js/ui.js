@@ -110,6 +110,41 @@ export function renderSemesters(container, curriculumId, grades) {
     .join("");
 }
 
+const SEMESTER_ANIMATION_MS = 250;
+const SUBJECT_LIST_OFFSET_PX = 6;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Animated in JS because CSS can only transition <details> to a height of `auto`
+// through `interpolate-size`, which Safari and Firefox don't support yet.
+export function toggleSemester(semester) {
+  const willOpen = !semester.open || semester.classList.contains("is-collapsing");
+  const list = semester.querySelector(".subject-list");
+  const startHeight = semester.getBoundingClientRect().height;
+  const startOpacity = semester.open ? Number(getComputedStyle(list).opacity) : 0;
+  [semester, list].flatMap((element) => element.getAnimations()).forEach((animation) => animation.cancel());
+
+  semester.open = true;
+  semester.classList.add("is-animating");
+  semester.classList.toggle("is-collapsing", !willOpen);
+  const borders = semester.offsetHeight - semester.clientHeight;
+  const closedHeight = semester.querySelector("summary").offsetHeight + borders;
+  const endHeight = willOpen ? semester.offsetHeight : closedHeight;
+
+  const timing = { duration: reducedMotion.matches ? 0 : SEMESTER_ANIMATION_MS, easing: "ease-out" };
+  const endOpacity = willOpen ? 1 : 0;
+  const offset = (opacity) => `translateY(${(1 - opacity) * -SUBJECT_LIST_OFFSET_PX}px)`;
+
+  list.animate(
+    { opacity: [startOpacity, endOpacity], transform: [offset(startOpacity), offset(endOpacity)] },
+    timing,
+  );
+  const animation = semester.animate({ height: [`${startHeight}px`, `${endHeight}px`] }, timing);
+  animation.onfinish = () => {
+    semester.open = willOpen;
+    semester.classList.remove("is-animating", "is-collapsing");
+  };
+}
+
 export function updateSemesterProgress(container, curriculumId, grades) {
   CURRICULA[curriculumId].semesters.forEach((subjects, index) => {
     const badge = container.querySelector(`[data-semester="${index}"]`);
