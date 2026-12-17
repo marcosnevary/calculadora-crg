@@ -1,96 +1,156 @@
-import { subjects2022, subjects2025 } from "./data.js";
+import { CURRICULA, CONCEPT_LABELS } from "./data.js";
 
-const form = document.getElementById("form");
+const decimalFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const integerFormat = new Intl.NumberFormat("pt-BR");
 
-export function generateSemesterForm(semesterIndex, totalSemesters, curriculum, hasOptionalSubjects) {
-  const subjects = curriculum === "2022" ? subjects2022 : subjects2025;
-  const stepDiv = document.createElement("div");
-  stepDiv.classList.add("step");
-  stepDiv.id = `step${semesterIndex + 2}`;
+const icon = (paths) =>
+  `<svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
-  let innerHTML = `<h2>Conceitos do ${semesterIndex + 1}° Semestre</h2>`;
-  const semester = subjects[semesterIndex];
+const CODE_ICON = icon('<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>');
+const WORKLOAD_ICON = icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+const SUBJECTS_ICON = icon(
+  '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>',
+);
 
-  for (const subject in semester) {
-    innerHTML += `<div class="form-group">`;
-    innerHTML += `<label for="grade_${subject}">${subject}</label>`;
-    innerHTML += `<select id="grade_${subject}" name="grade_${subject}" required>`;
-    innerHTML += `<option value="E">E</option>`;
-    innerHTML += `<option value="B">B</option>`;
-    innerHTML += `<option value="R">R</option>`;
-    innerHTML += `<option value="I">I</option>`;
-    innerHTML += `</select>`;
-    innerHTML += `</div>`;
-  }
+const CONCEPT_OPTIONS = [
+  { value: "", text: "–", label: "Não cursada" },
+  ...Object.entries(CONCEPT_LABELS).map(([value, label]) => ({ value, text: value, label })),
+];
 
-  if (semesterIndex < totalSemesters - 1) {
-    innerHTML += `<button type="button" class="button" onclick="nextStep('step${
-      semesterIndex + 3
-    }')">Continuar</button>`;
-  } else {
-    if (hasOptionalSubjects) {
-      innerHTML += `<button type="button" class="button" onclick="showOptionalSubjects()">Cadastrar Optativas</button>`;
-    } else {
-      innerHTML += `<button type="submit" class="button">Calcular CRG</button>`;
-    }
-  }
-
-  stepDiv.innerHTML = innerHTML;
-  stepDiv.style.display = "none";
-  form.appendChild(stepDiv);
+function escapeHtml(text) {
+  return String(text).replace(
+    /[&<>"']/g,
+    (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+  );
 }
 
-export function nextStep(stepId) {
-  document.querySelectorAll(".step").forEach((div) => (div.style.display = "none"));
-  const stepElement = document.getElementById(stepId);
-  if (stepElement) {
-    stepElement.style.display = "block";
-  }
+function conceptPicker(name, selected, legend) {
+  const options = CONCEPT_OPTIONS.map(
+    ({ value, text, label }) => `
+      <label class="concept ${value ? `concept-${value}` : ""}" title="${label}">
+        <input type="radio" name="${escapeHtml(name)}" value="${value}" ${value === (selected ?? "") ? "checked" : ""} />
+        <span class="concept-face" aria-hidden="true">${text}</span>
+        <span class="visually-hidden">${label}</span>
+      </label>`,
+  ).join("");
+
+  return `
+    <fieldset class="concepts">
+      <legend class="visually-hidden">${escapeHtml(legend)}</legend>
+      ${options}
+    </fieldset>`;
 }
 
-export function showOptionalSubjects() {
-  document.querySelectorAll(".step").forEach((div) => (div.style.display = "none"));
-
-  let optionalSubjectsDiv = document.createElement("div");
-  optionalSubjectsDiv.classList.add("step");
-  optionalSubjectsDiv.id = "optionalSubjectsStep";
-
-  optionalSubjectsDiv.innerHTML = `
-    <h2>Cadastro de Optativas</h2>
-    <div id="optionalSubjectsList"></div>
-    <button type="button" class="button" onclick="addOptionalSubject()">Adicionar Optativa</button>
-    <br><br>
-    <button type="submit" class="button">Calcular CRG</button>
-  `;
-
-  form.appendChild(optionalSubjectsDiv);
-  optionalSubjectsDiv.style.display = "block";
-  addOptionalSubject();
+export function renderCurriculumPicker(container, selectedId) {
+  const ids = Object.keys(CURRICULA);
+  container.insertAdjacentHTML(
+    "beforeend",
+    `<span class="segmented-indicator" aria-hidden="true"></span>` +
+      ids
+        .map(
+          (id) => `
+            <label class="segment">
+              <input type="radio" name="curriculum" value="${id}" ${id === selectedId ? "checked" : ""} />
+              <span>Grade ${id}</span>
+            </label>`,
+        )
+        .join(""),
+  );
+  container.style.setProperty("--count", ids.length);
+  container.style.setProperty("--index", ids.indexOf(selectedId));
 }
 
-export function addOptionalSubject() {
-  const list = document.getElementById("optionalSubjectsList");
-  const index = list.children.length + 1;
-  const div = document.createElement("div");
-  div.classList.add("form-group");
-  div.innerHTML = `
-    <h3>Optativa ${index}</h3>
-    <label>Carga Horária:</label>
-    <input type="number" name="optional_subject_workload_${index}" min="0" required>
-    <label>Conceito:</label>
-    <select name="optional_subject_grade_${index}" required>
-      <option value="E">E</option>
-      <option value="B">B</option>
-      <option value="R">R</option>
-      <option value="I">I</option>
-    </select>
-  `;
-  list.appendChild(div);
+export function moveCurriculumIndicator(container, selectedId) {
+  const previousIndex = Number(container.style.getPropertyValue("--index"));
+  const index = Object.keys(CURRICULA).indexOf(selectedId);
+  container.dataset.direction = index > previousIndex ? "forward" : "backward";
+  container.style.setProperty("--index", index);
 }
 
-export function displayResult(crg) {
-  const resultDiv = document.getElementById("result");
-  if (resultDiv) {
-    resultDiv.innerHTML = `${crg.toFixed(2)}`;
-  }
+function progressText(gradedCount, total) {
+  return gradedCount === total ? "Completo" : `${gradedCount} de ${total}`;
+}
+
+export function renderSemesters(container, curriculumId, grades) {
+  const { semesters } = CURRICULA[curriculumId];
+  const hasGrade = (subject) => Boolean(grades[subject.code]);
+
+  container.innerHTML = semesters
+    .map((subjects, index) => {
+      const gradedCount = subjects.filter(hasGrade).length;
+      // Opens semesters the student has reached so far, keeping later ones out of the way.
+      const isOpen = index === 0 || gradedCount > 0 || semesters[index - 1].some(hasGrade);
+      const rows = subjects
+        .map(
+          (subject) => `
+            <li class="subject">
+              <div class="subject-info">
+                <span class="subject-name">${escapeHtml(subject.name)}</span>
+                <span class="subject-meta">
+                  <span class="meta-item" title="Código">${CODE_ICON}${subject.code}</span>
+                  <span class="meta-item" title="Carga horária">${WORKLOAD_ICON}${subject.workload} h</span>
+                </span>
+              </div>
+              ${conceptPicker(subject.code, grades[subject.code], `Conceito em ${subject.name}`)}
+            </li>`,
+        )
+        .join("");
+
+      return `
+        <details class="card semester" ${isOpen ? "open" : ""}>
+          <summary>
+            <span class="semester-title">${index + 1}º semestre</span>
+            <span class="semester-progress ${gradedCount === subjects.length ? "is-complete" : ""}" data-semester="${index}">
+              ${progressText(gradedCount, subjects.length)}
+            </span>
+          </summary>
+          <ul class="subject-list">${rows}</ul>
+        </details>`;
+    })
+    .join("");
+}
+
+export function updateSemesterProgress(container, curriculumId, grades) {
+  CURRICULA[curriculumId].semesters.forEach((subjects, index) => {
+    const badge = container.querySelector(`[data-semester="${index}"]`);
+    const gradedCount = subjects.filter((subject) => grades[subject.code]).length;
+    badge.textContent = progressText(gradedCount, subjects.length);
+    badge.classList.toggle("is-complete", gradedCount === subjects.length);
+  });
+}
+
+export function renderElectives(container, electives) {
+  container.innerHTML = electives
+    .map(
+      (elective, index) => `
+        <li class="elective" data-id="${elective.id}">
+          <div class="elective-fields">
+            <input type="text" class="input" data-field="name" placeholder="Optativa ${index + 1}" aria-label="Nome da optativa ${index + 1}" />
+            <label class="workload-input">
+              <input type="number" class="input" data-field="workload" min="1" step="1" inputmode="numeric" placeholder="CH" aria-label="Carga horária da optativa ${index + 1}" />
+              <span aria-hidden="true">h</span>
+            </label>
+          </div>
+          ${conceptPicker(`elective-${elective.id}`, elective.concept, `Conceito na optativa ${index + 1}`)}
+          <button type="button" class="icon-button" data-action="remove" aria-label="Remover optativa ${index + 1}">×</button>
+        </li>`,
+    )
+    .join("");
+
+  // User-typed values are assigned as properties so they never pass through innerHTML.
+  electives.forEach((elective) => {
+    const row = container.querySelector(`[data-id="${elective.id}"]`);
+    row.querySelector('[data-field="name"]').value = elective.name;
+    row.querySelector('[data-field="workload"]').value = elective.workload;
+  });
+}
+
+export function renderSummary(elements, { crg, totalWorkload, count }) {
+  elements.container.hidden = crg === null;
+  if (crg === null) return;
+
+  elements.value.textContent = decimalFormat.format(crg);
+  elements.detail.innerHTML = `
+    <span class="meta-item">${SUBJECTS_ICON}${count} ${count === 1 ? "disciplina" : "disciplinas"}</span>
+    <span class="meta-item">${WORKLOAD_ICON}${integerFormat.format(totalWorkload)} h</span>`;
 }
