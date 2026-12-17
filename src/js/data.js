@@ -1,7 +1,13 @@
 // Mandatory components as listed on SIGAA. "Atividades complementares" are left out:
 // they get a descriptive record instead of a concept (Res. 4.399/2013, art. 57, § 5º).
+const byName = new Intl.Collator("pt-BR").compare;
+
 const toSubjects = (semesters) =>
-  semesters.map((semester) => semester.map(([code, name, workload]) => ({ code, name, workload })));
+  semesters.map((semester) =>
+    semester
+      .map(([code, name, workload]) => ({ code, name, workload }))
+      .sort((a, b) => byName(a.name, b.name)),
+  );
 
 export const CURRICULA = {
   2022: {
