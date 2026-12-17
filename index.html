@@ -3,61 +3,69 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calculadora de CRG</title>
+    <meta name="description" content="Calcule o Coeficiente de Rendimento Geral (CRG) do curso de Ciência da Computação da UFPA." />
+    <meta name="color-scheme" content="light dark" />
+    <title>Calculadora de CRG · Ciência da Computação UFPA</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c0142c'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='15' font-weight='700' fill='white' text-anchor='middle'%3ECR%3C/text%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="src/css/style.css" />
   </head>
   <body>
-    <div class="container">
-      <h1>Calculadora de CRG</h1>
-      <form id="form" class="form">
-        <div class="step" id="step1">
-          <h2>
-            Informações do Curso <br />
-            (Ciência da Computação)
-          </h2>
-          <div class="form-group">
-            <label for="curriculum">Grade Curricular</label>
-            <select id="curriculum" name="curriculum" required>
-              <option value="2022">2022</option>
-              <option value="2025">2025</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="semesterTotal">Semestre Atual</label>
-            <select id="semesterTotal" name="semesterTotal" required>
-              <option value="1">1º Semestre</option>
-              <option value="2">2º Semestre</option>
-              <option value="3">3º Semestre</option>
-              <option value="4">4º Semestre</option>
-              <option value="5">5º Semestre</option>
-              <option value="6">6º Semestre</option>
-              <option value="7">7º Semestre</option>
-              <option value="8">8º Semestre</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Deseja incluir matérias opcionais?</label>
-            <div class="radio-group">
-              <label class="radio-label">
-                <input type="radio" id="yes" name="optionals" value="yes" required />
-                Sim
-              </label>
-              <label class="radio-label">
-                <input type="radio" id="no" name="optionals" value="no" />
-                Não
-              </label>
-            </div>
-          </div>
-          <button type="button" id="continue-button" class="button">Continuar</button>
-        </div>
+    <main class="app">
+      <header class="app-header">
+        <picture>
+          <source srcset="src/assets/ufpa-brasao-branco.png" media="(prefers-color-scheme: dark)" />
+          <img class="brand-logo" src="src/assets/ufpa-brasao.png" alt="UFPA – Universidade Federal do Pará" width="298" height="420" />
+        </picture>
+        <h1>Calculadora de CRG</h1>
+      </header>
 
-        <div class="step result-step" id="result-step">
-          <h2>Resultado</h2>
-          <div id="result" class="result"></div>
-          <button type="button" onclick="location.reload()" class="button">Recalcular</button>
+      <section class="toolbar" aria-label="Curso e grade curricular">
+        <label class="course-picker" title="Por enquanto, só Ciência da Computação está disponível">
+          <span class="visually-hidden">Curso</span>
+          <select disabled>
+            <option>Ciência da Computação</option>
+          </select>
+        </label>
+        <fieldset class="segmented" id="curriculum-picker">
+          <legend class="visually-hidden">Grade curricular</legend>
+        </fieldset>
+      </section>
+
+      <p class="legend-line" aria-hidden="true">
+        <span class="concept-E"><b>E</b> Excelente</span>
+        <span class="concept-B"><b>B</b> Bom</span>
+        <span class="concept-R"><b>R</b> Regular</span>
+        <span class="concept-I"><b>I</b> Insuficiente</span>
+        <span><b>–</b> Não cursada</span>
+      </p>
+
+      <div id="semesters" class="semesters"></div>
+
+      <section class="card electives-card" aria-labelledby="electives-title">
+        <h2 id="electives-title">Optativas</h2>
+        <p class="hint">Disciplinas cursadas fora da lista de obrigatórias. Informe a carga horária e o conceito.</p>
+        <ul id="electives" class="elective-list"></ul>
+        <button type="button" id="add-elective" class="button-secondary">+ Adicionar optativa</button>
+      </section>
+
+      <footer class="app-footer">
+        <button type="button" id="reset" class="text-button">Limpar esta grade</button>
+      </footer>
+    </main>
+
+    <aside id="summary" class="summary" aria-label="Resultado" hidden>
+      <div class="summary-inner" role="status" aria-live="polite">
+        <div class="summary-score">
+          <span class="summary-label">CRG</span>
+          <output id="crg-value" class="summary-value"></output>
         </div>
-      </form>
-    </div>
+        <div id="crg-detail" class="summary-detail"></div>
+      </div>
+    </aside>
+
     <script type="module" src="src/js/main.js"></script>
   </body>
 </html>

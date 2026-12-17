@@ -1,19 +1,24 @@
 # 🎓 Calculadora de CRG
 
-Este projeto tem como objetivo auxiliar estudantes do curso de Ciência da Computação da Universidade Federal do Pará (UFPA) a calcular seu Coeficiente de Rendimento Geral (CRG). A ferramenta suporta as grades curriculares de 2022 e 2025 e permite a inclusão de matérias opcionais no cálculo.
+Calculadora do Coeficiente de Rendimento Geral (CRG) para o curso de Ciência da Computação da Universidade Federal do Pará (UFPA). Suporta as grades curriculares de 2022 e 2025: o estudante marca o conceito de cada disciplina obrigatória já cursada, adiciona optativas se quiser, e o CRG é recalculado na hora. Os dados ficam salvos no navegador (`localStorage`).
 
-## Tecnologias
+## Rodando localmente
 
-- **HTML** – estrutura da página.
-- **CSS** – design da interface.
-- **JavaScript** – lógica de cálculo e manipulação da interface.
+O projeto é HTML, CSS e JavaScript puros, sem build. Como os scripts são módulos ES, é preciso servir por HTTP:
 
-## Estrutura do Projeto
+```sh
+python3 -m http.server 8000
+```
 
-- `index.html` – interface principal da calculadora.
-- `css/style.css` – aparência da aplicação.
-- `js/` – pasta com os arquivos JavaScript.
-  - `main.js` – coordena a interação entre a interface e o cálculo.
-  - `ui.js` – gera dinamicamente a interface do usuário.
-  - `calculator.js` – calcula o CRG.
-  - `data.js` – armazena as informações das grades curriculares e o mapeamento dos conceitos.
+e abrir <http://localhost:8000>.
+
+## Estrutura
+
+- `index.html` – estrutura da página.
+- `src/css/style.css` – aparência (tema claro e escuro).
+- `src/assets/` – brasão oficial da UFPA (colorido e branco, para o tema escuro), baixado de <https://ufpa.br/brasao/>.
+- `src/js/data.js` – disciplinas obrigatórias de cada grade e valores dos conceitos.
+- `src/js/calculator.js` – cálculo do CRG.
+- `src/js/ui.js` – renderização da interface.
+- `src/js/main.js` – estado, persistência e eventos.
+- `docs/crg.md` – regra de cálculo e decisões.
