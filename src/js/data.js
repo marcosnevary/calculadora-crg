@@ -18,7 +18,7 @@ export const subjects2022 = [
   },
   {
     "Laboratório de Sistemas Operacionais": 34,
-    "Linguagens Formais, Autómatos e Computabilidade": 68,
+    "Linguagens Formais, Autômatos e Computabilidade": 68,
     "Matemática Concreta": 68,
     "Projeto de Algoritmos 1": 68,
     "Psicologia Aplicada à Informática": 34,
@@ -26,7 +26,7 @@ export const subjects2022 = [
   },
   {
     "Análise de Algoritmos": 68,
-    "Projeto de Algoritmos 1": 68,
+    "Projeto de Algoritmos 2": 68,
     "Programação em Lógica": 68,
     "Programação 2": 68,
     "Elementos de Direito": 34,
