@@ -71,15 +71,17 @@ function progressText(gradedCount, total) {
   return gradedCount === total ? "Completo" : `${gradedCount} de ${total}`;
 }
 
-export function renderSemesters(container, curriculumId, grades) {
+export function renderSemesters(container, curriculumId, grades, openSemesters) {
   const { semesters } = CURRICULA[curriculumId];
   const hasGrade = (subject) => Boolean(grades[subject.code]);
 
   container.innerHTML = semesters
     .map((subjects, index) => {
       const gradedCount = subjects.filter(hasGrade).length;
-      // Opens semesters the student has reached so far, keeping later ones out of the way.
-      const isOpen = index === 0 || gradedCount > 0 || semesters[index - 1].some(hasGrade);
+      // Until the student opens or hides a semester, open the ones reached so far,
+      // keeping later ones out of the way.
+      const isOpen =
+        openSemesters[index] ?? (index === 0 || gradedCount > 0 || semesters[index - 1].some(hasGrade));
       const rows = subjects
         .map(
           (subject) => `
@@ -97,10 +99,10 @@ export function renderSemesters(container, curriculumId, grades) {
         .join("");
 
       return `
-        <details class="card semester" ${isOpen ? "open" : ""}>
+        <details class="card semester" data-semester="${index}" ${isOpen ? "open" : ""}>
           <summary>
             <span class="semester-title">${index + 1}º semestre</span>
-            <span class="semester-progress ${gradedCount === subjects.length ? "is-complete" : ""}" data-semester="${index}">
+            <span class="semester-progress ${gradedCount === subjects.length ? "is-complete" : ""}">
               ${progressText(gradedCount, subjects.length)}
             </span>
           </summary>
@@ -143,11 +145,12 @@ export function toggleSemester(semester) {
     semester.open = willOpen;
     semester.classList.remove("is-animating", "is-collapsing");
   };
+  return willOpen;
 }
 
 export function updateSemesterProgress(container, curriculumId, grades) {
   CURRICULA[curriculumId].semesters.forEach((subjects, index) => {
-    const badge = container.querySelector(`[data-semester="${index}"]`);
+    const badge = container.querySelector(`[data-semester="${index}"] .semester-progress`);
     const gradedCount = subjects.filter((subject) => grades[subject.code]).length;
     badge.textContent = progressText(gradedCount, subjects.length);
     badge.classList.toggle("is-complete", gradedCount === subjects.length);

@@ -29,7 +29,7 @@ const elements = {
 const state = loadState();
 
 function loadState() {
-  const empty = { curriculum: DEFAULT_CURRICULUM, grades: {}, electives: {} };
+  const empty = { curriculum: DEFAULT_CURRICULUM, grades: {}, electives: {}, openSemesters: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && Object.hasOwn(CURRICULA, saved.curriculum)) return { ...empty, ...saved };
@@ -67,7 +67,7 @@ function refreshSummary() {
 }
 
 function renderCurriculum() {
-  renderSemesters(elements.semesters, state.curriculum, currentGrades());
+  renderSemesters(elements.semesters, state.curriculum, currentGrades(), state.openSemesters);
   renderElectives(elements.electives, currentElectives());
   refreshSummary();
 }
@@ -95,7 +95,9 @@ elements.semesters.addEventListener("click", (event) => {
   if (!summary) return;
 
   event.preventDefault();
-  toggleSemester(summary.parentElement);
+  const semester = summary.parentElement;
+  state.openSemesters[semester.dataset.semester] = toggleSemester(semester);
+  saveState();
 });
 
 function findElective(target) {
