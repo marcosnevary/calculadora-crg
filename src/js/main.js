@@ -11,7 +11,7 @@ import {
 } from "./ui.js";
 
 const STORAGE_KEY = "calculadora-crg:v1";
-const DEFAULT_CURRICULUM = "2022";
+const DEFAULT_CURRICULUM = "2025";
 
 const elements = {
   curriculumPicker: document.getElementById("curriculum-picker"),
